@@ -6,13 +6,19 @@
  *               RL_SALT         — необязательная соль для хеширования IP (wrangler secret put RL_SALT)
  *
  * Эндпоинты:
- *   GET  /scores     -> { v: 1, scores: [{ p, n, d, t }, ...] }   (топ-200, только чтение)
- *   POST /run/start  тело { v: 1, p } -> { v: 1, ok: true, token, ttl }
- *   POST /score      тело { v: 1, p, n, d, r? } -> { v: 1, ok: true, scores: [...] }
+ *   GET  /scores     -> { v: 1, scores: [{ i, n, d, t }, ...] }   (топ-200, только чтение;
+ *                       i — непрозрачный публичный id = pubIdOf(pid), сам pid наружу не отдаётся)
+ *   POST /run/start  тело { v: 1, p, s } -> { v: 1, ok: true, token, ttl }
+ *   POST /score      тело { v: 1, p, s, n, d, r? } -> { v: 1, ok: true, scores: [...] }
+ *                    p — внутренний pid игрока, s — его секрет (доказательство владения),
  *                    r — одноразовый токен забега (обязателен для новой записи или рекорда;
- *                    для смены ника при том же расстоянии не нужен).
+ *                    для смены ника при том же расстоянии не нужен, но секрет нужен всегда).
  *
- * Защита от подделки рекордов (уровень 1):
+ * Защита от подделки рекордов (уровень 1 + владение pid):
+ *   - клиент хранит секретный ключ (profile.secret, 32 случайных байта) и присылает его в поле s;
+ *     сервер хранит только SHA-256 хеш секрета в записи (h) и сверяет его при каждом запросе;
+ *   - старые записи без h (миграция): первый запрос с валидным секретом привязывает секрет
+ *     к записи (TOFU), сам рекорд и ник при этом сохраняются;
  *   - сервер выдаёт одноразовый токен забега на старте (POST /run/start) и хранит время старта в KV;
  *   - при новой записи/рекорде /score требует токен, проверяет, что он принадлежит этому pid,
  *     не истёк, не использован, и что заявленная дистанция физически возможна за прошедшее время
@@ -21,7 +27,7 @@
  *
  * Каждый игрок хранится под своим ключом score:<pid>, поэтому один клиент
  * не может перезаписать или удалить чужие записи. Рекорд только повышается,
- * ник можно сменить при том же расстоянии.
+ * ник можно сменить при том же расстоянии (с секретом владельца).
  */
 
 const MAX_ENTRIES = 200;
@@ -34,6 +40,7 @@ const MAX_BODY = 1024;
 const RATE_LIMIT_PER_MIN = 12;       // отправок рекорда в минуту с IP
 const RUN_START_LIMIT_PER_MIN = 30;  // стартов забега в минуту с IP
 const RUN_TOKEN_RE = /^r-[a-f0-9]{24,48}$/;
+const SECRET_RE = /^[a-f0-9]{32,128}$/; // секрет владельца pid (hex, ≥ 128 бит)
 const RUN_TTL_SEC = 6 * 60 * 60;     // токен забега живёт 6 часов
 /* Максимальная горизонтальная скорость в игре:
    250 px/s * 1.10 (черта racer) * 1.25 (легендарная редкость) * 1.42 (10/10 прокачки скорости) / 40 px на метр */
@@ -58,9 +65,24 @@ function allowedOrigins(env) {
     .filter(Boolean);
 }
 
+/* Точное совпадение или шаблон с поддоменом: https://*.itch.zone */
+function originAllowed(origin, env) {
+  if (!origin) return false;
+  return allowedOrigins(env).some(p => {
+    if (p === origin) return true;
+    const i = p.indexOf('://*.');
+    if (i === -1) return false;
+    const scheme = p.slice(0, i + 3);      // "https://"
+    const suffix = p.slice(i + 5);         // "itch.zone" (после "://*.")
+    if (!origin.startsWith(scheme)) return false;
+    const host = origin.slice(scheme.length);
+    return host.length > suffix.length + 1 && host.endsWith('.' + suffix);
+  });
+}
+
 function corsHeaders(origin, env) {
   const h = { 'Vary': 'Origin' };
-  if (origin && allowedOrigins(env).includes(origin)) {
+  if (originAllowed(origin, env)) {
     h['Access-Control-Allow-Origin'] = origin;
     h['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS';
     h['Access-Control-Allow-Headers'] = 'content-type, accept';
@@ -116,6 +138,38 @@ function makeRunToken() {
   return 'r-' + [...bytes].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
+/* Непрозрачный публичный id игрока: детерминированный хеш от внутреннего pid.
+   Отдаётся в /scores вместо pid; сам pid остаётся только ключом в KV и в теле запросов.
+   ВАЖНО: та же функция продублирована в game.js (pubIdOf) — менять синхронно. */
+function pubIdOf(pid) {
+  const s = 'cat-pub-v1|' + String(pid == null ? '' : pid);
+  let h1 = 0x811c9dc5, h2 = 0x9747b28c;
+  for (let k = 0; k < s.length; k++) {
+    const c = s.charCodeAt(k);
+    h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+    h2 = Math.imul(h2 ^ c, 0x5bd1e995) >>> 0;
+    h2 = (h2 ^ (h2 >>> 15)) >>> 0;
+  }
+  const hex = n => (n >>> 0).toString(16).padStart(8, '0');
+  return 'u-' + hex(h1) + hex(h2);
+}
+
+/* Хеш секрета владельца pid (секрет — 32+ случайных байта, поэтому соль-«перец» не нужен). */
+async function ownerHash(pid, secret) {
+  const data = new TextEncoder().encode('cat-auth-v1|' + pid + '|' + secret);
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function safeEqualHex(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
+
+const SCORE_TTL_SEC = 60 * 60 * 24 * 90;
+
 async function readJson(request) {
   const declaredLen = Number(request.headers.get('content-length') || 0);
   if (declaredLen > MAX_BODY) return { error: 'too_large', status: 413 };
@@ -142,7 +196,7 @@ async function listScores(env) {
     cursor = res.list_complete ? null : res.cursor;
   } while (cursor);
   out.sort((a, b) => b.d - a.d || a.t - b.t);
-  return out.slice(0, MAX_ENTRIES).map(e => ({ p: e.p, n: e.n, d: e.d, t: e.t }));
+  return out.slice(0, MAX_ENTRIES).map(e => ({ i: pubIdOf(e.p), n: e.n, d: e.d, t: e.t }));
 }
 
 async function handleRunStart(request, env, origin) {
@@ -154,6 +208,22 @@ async function handleRunStart(request, env, origin) {
   }
   const p = typeof parsed.body.p === 'string' ? parsed.body.p : '';
   if (!PID_RE.test(p)) return json({ ok: false, error: 'bad_pid' }, 400, origin, env);
+  const s = typeof parsed.body.s === 'string' ? parsed.body.s : '';
+  if (!SECRET_RE.test(s)) return json({ ok: false, error: 'bad_secret' }, 400, origin, env);
+
+  // Проверка владения pid: секрет должен совпадать с сохранённым хешем;
+  // старую запись без хеша первый валидный запрос привязывает к секрету (TOFU).
+  const h = await ownerHash(p, s);
+  const key = KV_PREFIX + p;
+  const prev = await env.LB.get(key, 'json');
+  if (prev && prev.h && !safeEqualHex(prev.h, h)) {
+    return json({ ok: false, error: 'bad_secret' }, 403, origin, env);
+  }
+  if (prev && !prev.h) {
+    const claimed = { p: prev.p || p, n: prev.n, d: prev.d, t: prev.t, h };
+    await env.LB.put(key, JSON.stringify(claimed), { expirationTtl: SCORE_TTL_SEC });
+  }
+
   const token = makeRunToken();
   await env.LB.put(RUN_PREFIX + token, JSON.stringify({ p, t: Date.now() }), { expirationTtl: RUN_TTL_SEC });
   return json({ v: 1, ok: true, token, ttl: RUN_TTL_SEC }, 200, origin, env);
@@ -169,6 +239,8 @@ async function handleScore(request, env, origin) {
   const body = parsed.body;
   const p = typeof body.p === 'string' ? body.p : '';
   if (!PID_RE.test(p)) return json({ ok: false, error: 'bad_pid' }, 400, origin, env);
+  const s = typeof body.s === 'string' ? body.s : '';
+  if (!SECRET_RE.test(s)) return json({ ok: false, error: 'bad_secret' }, 400, origin, env);
   const n = cleanName(body.n);
   if (!n) return json({ ok: false, error: 'bad_name' }, 400, origin, env);
   const d = Number(body.d);
@@ -176,15 +248,20 @@ async function handleScore(request, env, origin) {
     return json({ ok: false, error: 'bad_distance' }, 400, origin, env);
   }
 
+  const h = await ownerHash(p, s);
   const key = KV_PREFIX + p;
   const prev = await env.LB.get(key, 'json');
+  if (prev && prev.h && !safeEqualHex(prev.h, h)) {
+    return json({ ok: false, error: 'bad_secret' }, 403, origin, env);
+  }
+  const owner = (prev && prev.h) ? prev.h : h; // хеш, который будет записан (для legacy — привязка)
   let entry;
 
   if (prev && prev.d > d) {
     entry = prev; // рекорд не понижаем, ничего не пишем
   } else if (prev && prev.d === d) {
-    entry = { p, n, d, t: prev.t || Date.now() }; // смена ника при том же рекорде — токен не нужен
-    await env.LB.put(key, JSON.stringify(entry), { expirationTtl: 60 * 60 * 24 * 90 });
+    entry = { p, n, d, t: prev.t || Date.now(), h: owner }; // смена ника при том же рекорде — токен не нужен, секрет проверен
+    await env.LB.put(key, JSON.stringify(entry), { expirationTtl: SCORE_TTL_SEC });
   } else {
     // новая запись или новый рекорд — только по одноразовому токену забега
     const token = typeof body.r === 'string' ? body.r : '';
@@ -199,8 +276,8 @@ async function handleScore(request, env, origin) {
     const maxD = Math.floor((elapsedMs / 1000) * MAX_SPEED_MPS) + DIST_SLACK_M;
     if (d > maxD) return json({ ok: false, error: 'implausible' }, 400, origin, env);
     await env.LB.delete(RUN_PREFIX + token); // токен одноразовый
-    entry = { p, n, d, t: now };
-    await env.LB.put(key, JSON.stringify(entry), { expirationTtl: 60 * 60 * 24 * 90 });
+    entry = { p, n, d, t: now, h: owner };
+    await env.LB.put(key, JSON.stringify(entry), { expirationTtl: SCORE_TTL_SEC });
   }
 
   const scores = await listScores(env);
@@ -213,7 +290,7 @@ export default {
     const origin = request.headers.get('Origin') || '';
 
     if (request.method === 'OPTIONS') {
-      if (!origin || !allowedOrigins(env).includes(origin)) {
+      if (!originAllowed(origin, env)) {
         return new Response(null, { status: 403 });
       }
       return new Response(null, { status: 204, headers: corsHeaders(origin, env) });
@@ -226,14 +303,14 @@ export default {
     }
 
     if (url.pathname === '/run/start' && request.method === 'POST') {
-      if (!origin || !allowedOrigins(env).includes(origin)) {
+      if (!originAllowed(origin, env)) {
         return json({ ok: false, error: 'origin_not_allowed' }, 403, origin, env);
       }
       return handleRunStart(request, env, origin);
     }
 
     if (url.pathname === '/score' && request.method === 'POST') {
-      if (!origin || !allowedOrigins(env).includes(origin)) {
+      if (!originAllowed(origin, env)) {
         return json({ ok: false, error: 'origin_not_allowed' }, 403, origin, env);
       }
       return handleScore(request, env, origin);

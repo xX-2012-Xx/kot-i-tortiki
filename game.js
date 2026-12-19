@@ -222,12 +222,42 @@ function makeCat(o, lang) {
 function makePid() {
   return 'p-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6);
 }
+/* Секрет владельца pid: 32 случайных байта (64 hex). Хранится только в профиле на устройстве,
+   на сервер уходит как доказательство владения pid; сервер хранит лишь его SHA-256 хеш. */
+function makeSecret() {
+  try {
+    const b = new Uint8Array(32);
+    crypto.getRandomValues(b);
+    return [...b].map(x => x.toString(16).padStart(2, '0')).join('');
+  } catch (e) {
+    let s = '';
+    for (let i = 0; i < 64; i++) s += ((Math.random() * 16) | 0).toString(16);
+    return s;
+  }
+}
+const SECRET_RE = /^[a-f0-9]{32,128}$/;
+/* Непрозрачный публичный id игрока: детерминированный хеш от внутреннего pid.
+   Именно он приходит в /scores (поле i) вместо pid. ВАЖНО: та же функция в worker.js — менять синхронно. */
+function pubIdOf(pid) {
+  const s = 'cat-pub-v1|' + String(pid == null ? '' : pid);
+  let h1 = 0x811c9dc5, h2 = 0x9747b28c;
+  for (let k = 0; k < s.length; k++) {
+    const c = s.charCodeAt(k);
+    h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+    h2 = Math.imul(h2 ^ c, 0x5bd1e995) >>> 0;
+    h2 = (h2 ^ (h2 >>> 15)) >>> 0;
+  }
+  const hex = n => (n >>> 0).toString(16).padStart(8, '0');
+  return 'u-' + hex(h1) + hex(h2);
+}
+function ownPubId() { return pubIdOf(profile.pid); }
 function makeDefaultProfile() {
   return {
     v: PROFILE_V,
     lang: 'ru',
     nick: '',
     pid: makePid(),
+    secret: makeSecret(),
     sweets: 15,
     cats: [makeCat({ id: 'milk', name: defaultCatName('ru'), skin: 'grey', trait: 'classic', rarity: 'common' }, 'ru')],
     activeCat: 'milk',
@@ -256,6 +286,8 @@ function loadProfile() {
   p.sound = saved.sound !== false;
   p.nick = (typeof saved.nick === 'string' && !nameProblem(saved.nick)) ? cleanCatName(saved.nick) : '';
   p.pid = (typeof saved.pid === 'string' && /^p-[a-z0-9-]{6,48}$/.test(saved.pid)) ? saved.pid : makePid();
+  // Секрет владельца pid: у старых профилей его нет — генерируем один раз и сохраняем (прогресс не трогаем)
+  p.secret = (typeof saved.secret === 'string' && SECRET_RE.test(saved.secret)) ? saved.secret : makeSecret();
 
   // Общая прокачка из старых версий (v2/v3) — при переносе отдаём активному котёнку
   const legacyUp = makeUpgrades(saved.upgrades);
@@ -327,6 +359,12 @@ function saveProfile() {
   profile.v = PROFILE_V;
   try { localStorage.setItem(LS_KEY, JSON.stringify(profile)); } catch (e) { /* ignore */ }
 }
+// Сразу закрепляем на диске pid и секрет владельца: у старых профилей секрет генерируется
+// при загрузке, и без сохранения он бы менялся при каждом открытии игры.
+try {
+  const raw = (typeof localStorage !== 'undefined') ? JSON.parse(localStorage.getItem(LS_KEY) || 'null') : null;
+  if (!raw || raw.secret !== profile.secret || raw.pid !== profile.pid) saveProfile();
+} catch (e) { /* ignore */ }
 
 /* ---------------- РЕЙТИНГ ----------------
    Общий рейтинг ходит только в собственный API (config.js → LB_API, см. server/leaderboard-worker).
@@ -345,24 +383,30 @@ function sanitizeScores(arr) {
     const n = (typeof e.n === 'string') ? e.n.normalize('NFC').trim() : '';
     const d = Math.floor(Number(e.d));
     if (!n || nameProblem(n) || !isFinite(d) || d <= 0) continue;
-    const pid = (typeof e.p === 'string' && e.p) ? e.p.slice(0, 48) : ('anon-' + n);
-    if (seen.has(pid)) continue;
-    seen.add(pid);
-    out.push({ p: pid, n: n.slice(0, CAT_NAME_MAX), d: Math.min(999999, d), t: Number(e.t) || 0 });
+    // Новый API отдаёт только непрозрачный id (i); старый формат с pid (p) тоже понимаем,
+    // преобразуя его в тот же публичный id — так клиент работает и со старым воркером.
+    const id = (typeof e.i === 'string' && /^u-[a-f0-9]{16}$/.test(e.i))
+      ? e.i
+      : ((typeof e.p === 'string' && e.p) ? pubIdOf(e.p.slice(0, 48)) : '');
+    if (!id) continue;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    out.push({ i: id, n: n.slice(0, CAT_NAME_MAX), d: Math.min(999999, d), t: Number(e.t) || 0 });
   }
   out.sort((a, b) => b.d - a.d || a.t - b.t);
   return out.slice(0, 200);
 }
 /* Добавить/улучшить свою запись и отсортировать */
 function mergeOwnScore(list, entry) {
-  const arr = (list || []).filter(e => e.p !== entry.p);
+  const arr = (list || []).filter(e => e.i !== entry.i);
   arr.push(entry);
   arr.sort((a, b) => b.d - a.d || a.t - b.t);
   return arr.slice(0, 200);
 }
 function myBoardEntry() {
   if (!profile.nick || profile.best <= 0) return null;
-  return { p: profile.pid, n: profile.nick, d: profile.best, t: Date.now() };
+  // В списке рейтинга нет pid — только непрозрачный публичный id
+  return { i: ownPubId(), n: profile.nick, d: profile.best, t: Date.now() };
 }
 function localBoardList() {
   const own = myBoardEntry();
@@ -418,7 +462,7 @@ function requestRunToken() {
   runTokenPromise = fetch(LB_API + '/run/start', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'accept': 'application/json' },
-    body: JSON.stringify({ v: 1, p: profile.pid }),
+    body: JSON.stringify({ v: 1, p: profile.pid, s: profile.secret }),
     signal: ctrl ? ctrl.signal : undefined
   })
     .then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
@@ -448,7 +492,7 @@ function submitScore(runToken) {
     : Promise.resolve(null);
   tokenPromise
     .then(tok => {
-      const payload = { v: 1, p: entry.p, n: entry.n, d: entry.d };
+      const payload = { v: 1, p: profile.pid, s: profile.secret, n: entry.n, d: entry.d };
       if (tok) payload.r = tok;
       const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
       const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) { /* ignore */ } }, LB_TIMEOUT) : null;
@@ -558,7 +602,7 @@ function checkBoardAchievements() {
   if (rating.mode !== 'remote') return null;
   const list = rating.list || [];
   const n = list.length;
-  const rank = list.findIndex(e => e.p === profile.pid);
+  const rank = list.findIndex(e => e.i === ownPubId());
   if (n < 5 || rank < 0) return null;
   const newA = [];
   const set = (id, ok) => { if (ok && !profile.ach[id]) { profile.ach[id] = 1; newA.push(id); } };
@@ -1664,6 +1708,7 @@ function startRun() {
   const st = effectiveStats();
   closeNameModal();
   game.state = 'playing';
+  if (window.__ccGameplay) window.__ccGameplay.start();
   requestRunToken();
   game.cameraX = 0; game.camY = 0;
   game.platforms = []; game.sweets = []; game.props = []; game.particles = []; game.texts = [];
@@ -1916,6 +1961,7 @@ function updateRescue(dt) {
 
 function endRun() {
   game.state = 'over';
+  if (window.__ccGameplay) window.__ccGameplay.stop();
   game.runActive = false;
   game.jumpBuffer = 0;
   game.rescue = null;
@@ -3757,7 +3803,7 @@ function accessoriesHTML() {
 function boardHTML() {
   const list = rating.list || [];
   const top = list.slice(0, 20);
-  const mine = list.find(e => e.p === profile.pid);
+  const mine = list.find(e => e.i === ownPubId());
   const myBest = Math.max(profile.best || 0, mine ? mine.d : 0);
   const loading = rating.mode === 'remote' && rating.status === 'loading' && !list.length;
   const errored = rating.mode === 'remote' && rating.error && !list.length;
@@ -3793,7 +3839,7 @@ function boardHTML() {
   else html += '<div class="board-meta">' + t('board.players', { n: list.length }) + (rating.error ? ' · ' + t('board.offline') : '') + '</div>';
   html += '<div class="board-list">';
   top.forEach((e, i) => {
-    const you = e.p === profile.pid;
+    const you = e.i === ownPubId();
     html += '' +
       '<div class="board-row' + (you ? ' you' : '') + '">' +
         '<div class="board-rank">' + (i < 3 ? '<span class="medal">' + medals[i] + '</span>' : (i + 1)) + '</div>' +
@@ -3861,6 +3907,7 @@ function openMenu(tab) {
   mergeState = null;
   updateMergeGoBtn();
   game.state = 'menu';
+  if (window.__ccGameplay) window.__ccGameplay.stop();
   game.runActive = false;
   game.camY = 0;
   game.platforms = []; game.sweets = []; game.props = []; game.particles = []; game.texts = [];
@@ -4109,6 +4156,7 @@ function pauseGame() {
   if (game.state !== 'playing') return;
   blurActive();
   game.state = 'paused';
+  if (window.__ccGameplay) window.__ccGameplay.stop();
   $('ovPause').classList.remove('hidden');
 }
 
@@ -4116,6 +4164,7 @@ function resumeGame() {
   if (game.state !== 'paused') return;
   blurActive();
   game.state = 'playing';
+  if (window.__ccGameplay) window.__ccGameplay.start();
   $('ovPause').classList.add('hidden');
   ensureAudio();
   lastFrame = performance.now();
