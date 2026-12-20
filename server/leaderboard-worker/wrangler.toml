@@ -13,4 +13,4 @@ id = "e38826ac83654ac68183629c81104d25"
 [vars]
 # Origin'ы, с которых разрешено отправлять рекорды (схема + хост, без пути).
 # Поддерживается шаблон поддомена: https://*.itch.zone
-ALLOWED_ORIGINS = "https://xx-2012-xx.github.io,https://html-classic.itch.zone,https://html.itch.zone,https://*.itch.zone,https://*.games.s3.yandex.net,https://games.s3.yandex.net"
+ALLOWED_ORIGINS = "https://xx-2012-xx.github.io,https://html-classic.itch.zone,https://html.itch.zone,https://*.itch.zone,https://appassets.androidplatform.net,https://*.games.s3.yandex.net,https://games.s3.yandex.net"

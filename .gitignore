@@ -2,3 +2,6 @@
 _mobile-test.html
 .wrangler/
 dist/
+android/keystore/
+android/assets/
+android/build/
