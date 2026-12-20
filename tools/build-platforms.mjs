@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
 
-const VERSION = '31';
+const VERSION = '32';
 
 // Файлы и папки, которые попадают на площадки. Всё остальное (server/, qr.png,
 // SECURITY.md, tools/, dist/) в архивы не входит.

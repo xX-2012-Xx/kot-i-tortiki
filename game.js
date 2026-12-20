@@ -29,7 +29,7 @@ const BUFF_TIME = 15;
 const SLIP_TIME = 0.85;
 const SLIP_JUMP_AT = 0.3;
 const POUF_BOUNCE_V = 840;
-const POUF_AIR_K = 0.70; // сохраняем 70% скорости в полёте с пуфика, чтобы перелетать на соседний кексик
+const POUF_AIR_K = 1.0; // в полёте с пуфика сохраняем скорость — перелёт на соседний корж
 const TABLE_W = 116, TABLE_H = 180;
 const CHAIR_W = 56, CHAIR_SEAT = 60;
 const POUF_W = 80, POUF_H = 34;
@@ -1584,9 +1584,13 @@ function addNextPlatform() {
   const diff = clamp(d / 550, 0, 1);
   const maxJumpH = game.jumpV * game.jumpV / (2 * GRAV);
   const upMax = Math.min(0.52 * maxJumpH, 50 + 38 * diff);
+  // Пуфик на предыдущем корже: следующий корж ставим на той же высоте и с таким
+  // зазором, чтобы отскок с пуфика приземлил кота в начало его столешницы.
+  const launch = (prev && prev.poufNext) ? prev.poufNext : null;
   const r = Math.random();
   let dyUp;
-  if (r < 0.42) dyUp = rand(10, upMax);
+  if (launch) dyUp = 0;
+  else if (r < 0.42) dyUp = rand(10, upMax);
   else if (r < 0.78) dyUp = -rand(10, 92);
   else dyUp = rand(-18, 18);
   const newY = clamp(prev.y - dyUp, 262, 444);
@@ -1595,8 +1599,16 @@ function addNextPlatform() {
   const disc = game.jumpV * game.jumpV - 2 * GRAV * dy;
   const tAir = (game.jumpV + Math.sqrt(Math.max(0, disc))) / GRAV;
   const effReach = game.speed * tAir;
-  const frac = rand(0.34 + 0.08 * diff, 0.54 + 0.10 * diff);
-  const gap = clamp(effReach * frac, 52, 240);
+  let gap;
+  if (launch) {
+    // старт отскока при беге — чуть левее пуфика (c.x = px - 10)
+    const pf = poufFlightInfo();
+    const beyond = pf.dist - ((prev.x + prev.w) - (launch.px - 10));
+    gap = clamp(beyond - 48, 52, 240); // цель приземления — ~48 px от левого края нового коржа
+  } else {
+    const frac = rand(0.34 + 0.08 * diff, 0.54 + 0.10 * diff);
+    gap = clamp(effReach * frac, 52, 240);
+  }
   const x = prev.x + prev.w + gap;
 
   // ---- Геометрия прыжка для расстановки мебели (под текущие скорость и прыжок) ----
@@ -1625,7 +1637,7 @@ function addNextPlatform() {
   // Стол в паре со стулом — широкая платформенно-бонусная секция.
   // Стул ставим так, чтобы после приземления на платформу (даже в самой правой точке xL)
   // ещё оставалось окно ~52 px, чтобы прыгнуть на сиденье; со стула — прыжок на стол.
-  const wantTable = d > 150 && Math.random() < 0.12 + 0.06 * diff;
+  const wantTable = !launch && d > 150 && Math.random() < 0.12 + 0.06 * diff;
   const pairInfo = tablePairInfo();
   let pair = null;
   if (wantTable) {
@@ -1651,7 +1663,7 @@ function addNextPlatform() {
   // Одиночный стул: окно безопасного прыжка с платформы — от «попасть на сиденье» до «перепрыгнуть»;
   // последняя безопасная точка взлёта — через запас на реакцию после крайнего приземления (xL + react)
   let soloChairX = null;
-  if (!pair && d > 40 && Math.random() < 0.24 + 0.05 * diff) {
+  if (!launch && !pair && d > 40 && Math.random() < 0.24 + 0.05 * diff) {
     const react = Math.max(40, Math.round(sp * 0.12));
     const cand = x + xL + react + 10 + riseX(CHAIR_SEAT - 6);
     const needW = Math.max(cand - x + CHAIR_W + 40, xL + react + flatX + 30);
@@ -1690,33 +1702,25 @@ function addNextPlatform() {
 
   let cupcakeProp = null;
   if (!tableProp) {
-    // Пуфик-трамплин: «буп!» и перелёт на соседний кексик (×2 сладостей).
-    // Пару ставим только на платформе без стола/стула; зазор считаем от реальной
-    // точки приземления, чтобы кот не врезался в мебель и не слетел с края коржа.
+    // Пуфик-трамплин: «буп!» и перелёт на соседний корж.
+    // Ставим у правого края платформы (без стола и стула на ней); следующий корж
+    // строится на той же высоте с зазором под траекторию отскока, чтобы кот
+    // приземлился в безопасное место, а не в край/мебель.
     let poufPlaced = false;
-    if (d > 35 && propsOn.length === 0 && Math.random() < 0.28) {
-      const pf = poufFlightInfo();
-      const dist = pf.dist;
-      const pxMin = x + 104;
-      // худший случай: отскок с правой части пуфика — приземление всё равно с запасом от края
-      const pxMax = x + width - POUF_W - dist - 46;
-      if (pxMax >= pxMin) {
-        const px = rand(pxMin, pxMax);
-        const cupCenter = px - 10 + dist; // старт отскока при беге — чуть левее пуфика (c.x = px - 10)
-        const cupX = cupCenter - CUP_W / 2;
-        if (cupX >= px + POUF_W + 12 && cupX + CUP_W <= x + width - 46) {
-          putProp('pouf', px, POUF_W, POUF_H);
-          cupcakeProp = putProp('cupcake', cupX, CUP_W, CUP_H);
-          poufPlaced = true;
-        }
+    if (!launch && soloChairX === null && d > 35 && propsOn.length === 0 && width >= 220 && Math.random() < 0.28) {
+      const px = x + width - POUF_W - 10;
+      if (px >= x + 104) {
+        putProp('pouf', px, POUF_W, POUF_H);
+        p.poufNext = { px };
+        poufPlaced = true;
       }
     }
-    // Одиночный стул-препятствие (не на платформе с парой пуфик→кексик)
+    // Одиночный стул-препятствие (не на платформе с пуфиком)
     if (!poufPlaced && soloChairX !== null) {
       if (isFree(soloChairX + CHAIR_W / 2, CHAIR_W / 2, 58)) putProp('chair', soloChairX, CHAIR_W, CHAIR_SEAT);
     }
-    // Обычный кексик-бонус ×2 сладостей — пореже, если нет пары с пуфиком
-    if (!poufPlaced && d > 55 && propsOn.length < 2 && Math.random() < 0.15 + 0.08 * diff) {
+    // Кексик-бонус ×2 сладостей — пореже (на платформе с пуфиком тоже можно, если есть место)
+    if (d > 55 && propsOn.length < 2 && Math.random() < 0.15 + 0.08 * diff) {
       const bx = randPos(96, 80, CUP_W);
       if (isFree(bx + CUP_W / 2, CUP_W / 2, 58)) cupcakeProp = putProp('cupcake', bx, CUP_W, CUP_H);
     }

@@ -2689,3 +2689,23 @@ if (I18N["ko"]) I18N["ko"].home.tipPouf = "🛋️ 푸프가 고양이를 다음
 if (I18N["tr"]) I18N["tr"].home.tipPouf = "🛋️ Puf, kediyi yanındaki kekin üzerine fırlatır — «boing!»";
 if (I18N["it"]) I18N["it"].home.tipPouf = "🛋️ Un pouf fa rimbalzare il gatto sul cupcake successivo: boing!";
 if (I18N["fr"]) I18N["fr"].home.tipPouf = "🛋️ Un pouf fait rebondir le chat sur le prochain cupcake – boing !";
+
+/* tipPouf->корж */
+if (I18N["ru"]) I18N["ru"].home.tipPouf = "🛋️ Пуфик перебрасывает котика на соседний корж — «буп!»";
+if (I18N["en"]) I18N["en"].home.tipPouf = "🛋️ The pouf bounces the cat onto the next cake platform — boing!";
+if (I18N["es"]) I18N["es"].home.tipPouf = "🛋️ Un puf hace rebotar al gato a la siguiente plataforma de tarta: ¡boing!";
+if (I18N["uk"]) I18N["uk"].home.tipPouf = "🛋️ Пуф відкидає кота на наступний корж — боінг!";
+if (I18N["be"]) I18N["be"].home.tipPouf = "🛋️ Пуфік падкідае ката на наступны корж — боінг!";
+if (I18N["zh"]) I18N["zh"].home.tipPouf = "🛋️ 软凳把猫咪弹到下一个蛋糕平台上——「噗！」";
+if (I18N["de"]) I18N["de"].home.tipPouf = "🛋️ Ein Pouf lässt die Katze auf die nächste Kuchenplattform hüpfen – boing!";
+if (I18N["hi"]) I18N["hi"].home.tipPouf = "🛋️ पाउफ़ बिल्ली को अगले केक प्लेटफ़ॉर्म पर उछालता है — «बोइंग!»";
+if (I18N["ar"]) I18N["ar"].home.tipPouf = "🛋️ البوف يرمي القطة إلى منصة الكعكة التالية — «بوينغ!»";
+if (I18N["bn"]) I18N["bn"].home.tipPouf = "🛋️ পাউফ বিড়ালটিকে পরের কেক প্ল্যাটফর্মে ছুড়ে দেয় — «বোয়িং!»";
+if (I18N["pt"]) I18N["pt"].home.tipPouf = "🛋️ O pufe joga o gato para a próxima plataforma de bolo — boing!";
+if (I18N["id"]) I18N["id"].home.tipPouf = "🛋️ Pouf memantulkan kucing ke platform kue berikutnya — boing!";
+if (I18N["ur"]) I18N["ur"].home.tipPouf = "🛋️ پاؤف بلی کو اگلے کیک پلیٹ فارم پر اچھالتا ہے — «بوئنگ!»";
+if (I18N["ja"]) I18N["ja"].home.tipPouf = "🛋️ プーフが猫を隣のケーキ台へ弾き飛ばします — 「ボヨン！」";
+if (I18N["ko"]) I18N["ko"].home.tipPouf = "🛋️ 푸프가 고양이를 다음 케이크 플랫폼으로 튕겨 보냅니다 — «붕!»";
+if (I18N["tr"]) I18N["tr"].home.tipPouf = "🛋️ Puf kediyi bir sonraki kek platformuna fırlatır — «boing!»";
+if (I18N["it"]) I18N["it"].home.tipPouf = "🛋️ Un pouf fa rimbalzare il gatto sulla prossima piattaforma di torta: boing!";
+if (I18N["fr"]) I18N["fr"].home.tipPouf = "🛋️ Un pouf fait rebondir le chat sur la prochaine plateforme de gâteau – boing !";
