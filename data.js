@@ -1435,7 +1435,7 @@ const ACCESSORIES = [
 /* Таланты котят: талант задаёт характеристики питомца */
 const CAT_TRAITS = [
   {
-    id: 'classic', weight: 20, rating: { speed: 3, jump: 3, luck: 3 }, base: { speed: 1.00, jump: 0.9495, luck: 1.00 },
+    id: 'classic', weight: 20, rating: { speed: 3, jump: 3, luck: 3 }, base: { speed: 1.00, jump: 0.955, luck: 1.00 },
     name: { ru: 'Спокойный', en: 'Easygoing', es: 'Tranquilo', uk: 'Спокійний', be: 'Спакойны', zh: '佛系', de: 'Gelassen' },
     desc: {
       ru: 'Надёжный полосатый кот без слабостей: ровные скорость, прыжок и удача.',
@@ -1461,7 +1461,7 @@ const CAT_TRAITS = [
     }
   },
   {
-    id: 'jumper', weight: 20, rating: { speed: 2, jump: 5, luck: 3 }, base: { speed: 0.97, jump: 0.9539, luck: 1.00 },
+    id: 'jumper', weight: 20, rating: { speed: 2, jump: 5, luck: 3 }, base: { speed: 0.97, jump: 0.96905, luck: 1.00 },
     name: { ru: 'Пружинка', en: 'Springer', es: 'Resortito', uk: 'Пружинка', be: 'Пружынка', zh: '弹簧', de: 'Sprungfeder' },
     desc: {
       ru: 'Прыгает выше всех: +1% к прыжку, зато бежит чуть медленнее.',
@@ -1474,7 +1474,7 @@ const CAT_TRAITS = [
     }
   },
   {
-    id: 'lucky', weight: 16, rating: { speed: 3, jump: 3, luck: 5 }, base: { speed: 1.00, jump: 0.9495, luck: 1.25 },
+    id: 'lucky', weight: 16, rating: { speed: 3, jump: 3, luck: 5 }, base: { speed: 1.00, jump: 0.955, luck: 1.25 },
     name: { ru: 'Счастливчик', en: 'Lucky Paws', es: 'Patas de Suerte', uk: 'Щасливчик', be: 'Шчасліўчык', zh: '幸运爪', de: 'Glückspfote' },
     desc: {
       ru: 'Сладости сами липнут к лапкам: +25% сладостей.',
@@ -1487,7 +1487,7 @@ const CAT_TRAITS = [
     }
   },
   {
-    id: 'allround', weight: 10, rating: { speed: 4, jump: 4, luck: 4 }, base: { speed: 1.05, jump: 0.9510, luck: 1.08 },
+    id: 'allround', weight: 10, rating: { speed: 4, jump: 4, luck: 4 }, base: { speed: 1.05, jump: 0.960, luck: 1.08 },
     name: { ru: 'Звёздочка', en: 'Little Star', es: 'Estrellita', uk: 'Зірочка', be: 'Зорачка', zh: '小星星', de: 'Kleiner Star' },
     desc: {
       ru: 'Редкий талант: скорость, прыжок и удача чуть выше обычного.',
@@ -1500,7 +1500,7 @@ const CAT_TRAITS = [
     }
   },
   {
-    id: 'sweet', weight: 12, rating: { speed: 3, jump: 4, luck: 4 }, base: { speed: 1.01, jump: 0.9525, luck: 1.12 },
+    id: 'sweet', weight: 12, rating: { speed: 3, jump: 4, luck: 4 }, base: { speed: 1.01, jump: 0.963, luck: 1.12 },
     name: { ru: 'Лакомка', en: 'Sweet Tooth', es: 'Goloso', uk: 'Ласун', be: 'Ласуня', zh: '甜食控', de: 'Naschkatze' },
     desc: {
       ru: 'Любит сладкое: +1% к прыжку и +12% сладостей.',
@@ -1517,10 +1517,10 @@ const CAT_TRAITS = [
 /* mult — бонус к скорости и сладостям, jump — бонус к прыжку (частичный, чтобы редкость влияла и на прыжок) */
 const RARITIES = [
   { id: 'common', weight: 45, mult: 1.00, jump: 1.000, hp: 3, color: '#8b95a8' },
-  { id: 'uncommon', weight: 28, mult: 1.06, jump: 1.003, hp: 3, color: '#3aa981' },
-  { id: 'rare', weight: 17, mult: 1.12, jump: 1.006, hp: 3, color: '#3d8bd9' },
-  { id: 'epic', weight: 8, mult: 1.18, jump: 1.009, hp: 3, color: '#8f6ae6' },
-  { id: 'legendary', weight: 2, mult: 1.25, jump: 1.012, hp: 4, color: '#e09a1c' }
+  { id: 'uncommon', weight: 28, mult: 1.06, jump: 1.015, hp: 3, color: '#3aa981' },
+  { id: 'rare', weight: 17, mult: 1.12, jump: 1.030, hp: 3, color: '#3d8bd9' },
+  { id: 'epic', weight: 8, mult: 1.18, jump: 1.045, hp: 3, color: '#8f6ae6' },
+  { id: 'legendary', weight: 2, mult: 1.25, jump: 1.060, hp: 4, color: '#e09a1c' }
 ];
 const RARITY_BY_ID = {};
 RARITIES.forEach(r => { RARITY_BY_ID[r.id] = r; });
