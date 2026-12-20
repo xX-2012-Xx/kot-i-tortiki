@@ -18,7 +18,7 @@ function camLeadX() { return Math.max(240, Math.round(VIEW_W * 0.2708)); }
 const PX_PER_M = 40;
 const GRAV = 2200;
 const BASE_SPEED = 250;
-const BASE_JUMP = 790;
+const BASE_JUMP = 829.5; // +5% к базовому прыжку (было 790)
 const PLAT_H = 78;
 const CAT_HALF = 15;
 const START_X = 120;
@@ -29,7 +29,7 @@ const BUFF_TIME = 15;
 const SLIP_TIME = 0.85;
 const SLIP_JUMP_AT = 0.3;
 const POUF_BOUNCE_V = 840;
-const POUF_AIR_K = 0.30;
+const POUF_AIR_K = 0.70; // сохраняем 70% скорости в полёте с пуфика, чтобы перелетать на соседний кексик
 const TABLE_W = 116, TABLE_H = 180;
 const CHAIR_W = 56, CHAIR_SEAT = 60;
 const POUF_W = 80, POUF_H = 34;
@@ -79,6 +79,61 @@ const NAME_BAD_ROOTS = [
   'pendej', 'mierda', 'puta', 'puto', 'cabron', 'joder', 'jodid', 'verga', 'zorra', 'chinga', 'culero', 'culiao',
   'maricon', 'gilipollas', 'coño', 'polla'
 ];
+
+/* Мат и грубые оскорбления для остальных языков игры.
+   Проверяются по нормализованной строке (без диакритики и повторов букв), поэтому
+   работают и в родной письменности, и в латинской транслитерации. */
+const NAME_BAD_ROOTS_INTL = [
+  // français
+  'putain', 'connard', 'connasse', 'salope', 'merde', 'encule', 'nique', 'bite', 'couille', 'batard', 'abruti', 'debile',
+  'pede', 'tapette', 'filsdepute', 'fdp', 'chier', 'zonard',
+  // português
+  'caralho', 'buceta', 'viado', 'corno', 'foda', 'merda', 'puta', 'puto', 'piranha', 'arrombado', 'otario', 'cuzao',
+  'bosta', 'boiola', 'traveco', 'porra', 'cacete', 'filhadaputa', 'vai toma', 'piroca', 'rola', 'xereca',
+  // italiano
+  'cazzo', 'troia', 'puttana', 'vaffanculo', 'coglione', 'stronzo', 'merda', 'figa', 'ricchione', 'zoccola', 'minchia',
+  'deficiente', 'scemo', 'frocio', 'mignotta', 'cagare', 'culo', 'porca', 'puttaniere', 'negro di merda',
+  // türkçe
+  'orospu', 'siktir', 'amcik', 'yarrak', 'pezevenk', 'gavat', 'gerizekali', 'salak', 'aptal', 'hain', 'kahpe', 'kaltak',
+  'ibne', 'yavsak', 'dangalak', 'kopek', 'serefsiz', 'namussuz', 'sürtük', 'surtuk', 'orosbu cocugu', 'amina koyim',
+  // bahasa indonesia / melayu
+  'bangsat', 'bajingan', 'kontol', 'memek', 'ngentot', 'jembut', 'kampret', 'keparat', 'brengsek', 'goblok', 'tolol',
+  'babi', 'anjing', 'pantek', 'puki', 'kimak', 'lonte', 'pelacur', 'kafir', 'monyet',
+  // हिन्दी (деванагари + латиница)
+  'मादरचोद', 'भोसड़ी', 'भोसडी', 'चूतिया', 'गांड', 'गान्ड', 'लंड', 'लौड़ा', 'रंडी', 'हरामी', 'कमीना', 'कुत्ता', 'कुत्ते',
+  'कुतिया', 'मदरचोद', 'भड़वा', 'लोड़ा', 'बहनचोद', 'बेहेंचोद', 'साला', 'कमबख्त',
+  'madarchod', 'bhosdi', 'bhosadi', 'bhosda', 'chutiya', 'chutiye', 'gandu', 'gaand', 'lund', 'lauda', 'randi', 'harami',
+  'kameena', 'kutta', 'kutiya', 'bkl', 'bhosdike', 'behenchod', 'bahanchod', 'saala', 'kambakht',
+  // বাংলা (нативный + латиница)
+  'মাদারচোদ', 'ভোদা', 'চোদ', 'চুদ', 'ল্যাংটা', 'খানকি', 'মাগি', 'হারামি', 'কুত্তা', 'কুত্তি', 'শালা', 'বেজন্মা',
+  'ভোঁদা', 'চুতমারানি', 'বোকাচোদা', 'ধান্দা',
+  'madarchod', 'bhosda', 'choda', 'chudi', 'khanki', 'magi', 'harami', 'kutta', 'kutti', 'shala', 'chutmarani', 'bokachoda',
+  // اردو (нативный + латиница)
+  'مادرچود', 'گاند', 'لنڈ', 'لوڈا', 'چتیا', 'چوتیا', 'رنڈی', 'کنجر', 'حرامی', 'کتیا', 'بھوسڑی', 'بھوسدی', 'کمينہ',
+  'سالا', 'بدمعاش', 'بہنچود',
+  'madarchod', 'bhosdi', 'chutiya', 'gaand', 'lund', 'lauda', 'randi', 'kanjar', 'harami', 'kutta', 'kutiya', 'behenchod',
+  // العربية (нативный + латиница)
+  'شرموط', 'شرموطة', 'كس', 'زبي', 'زبر', 'خرا', 'خره', 'متناك', 'عرص', 'قحب', 'قحبة', 'منيوك', 'حمار', 'غبي',
+  'حقير', 'كلب', 'خول', 'ديوث', 'عاهرة', 'نيك', 'متناكة', 'شرموتة',
+  'sharmouta', 'sharmuta', 'kuss', 'zib', 'khara', 'manyak', 'qahba', 'gahba', 'ayr', 'teez', 'khawal', 'dayouth',
+  // 中文
+  '操你', '肏你', '傻逼', '傻屄', '煞笔', '你妈', '他妈', '妈的', '草泥马', '性交', '做爱', '鸡巴', '屄', '婊子', '贱人',
+  '狗屎', '王八蛋', '杂种', '混蛋', '去死', '妈的逼', '你妈的',
+  // 日本語
+  'まんこ', 'ちんこ', 'ちんぽ', 'おっぱい', 'せっくす', 'きちがい', 'しね', 'くたばれ', 'うんこ', 'うんち', 'ちくび', 'あなる',
+  // 한국어
+  '씨발', '시발', '개새끼', '병신', '미친놈', '좆', '자지', '보지', '엿먹', '꺼져', '죽어', '닥쳐', '창녀', '걸레', '섹스', '야동'
+];
+function squashUni(s) {
+  const leet = { '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '6': 'g', '7': 't', '8': 'b', '@': 'a', '$': 's' };
+  let x = String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ё/g, 'е');
+  x = x.replace(/[01345678@$]/g, ch => leet[ch] || ch);
+  // убираем огласовки/татвиль (арабский, урду) и всё, кроме букв и цифр
+  x = x.replace(/[\u064b-\u065f\u0670\u0640]/g, '').replace(/[^\p{L}\p{N}]/gu, '');
+  x = x.replace(/(.)\1+/gu, '$1');
+  return x;
+}
+const NAME_BAD_INTL_SQUASHED = NAME_BAD_ROOTS_INTL.map(squashUni).filter(b => b.length >= 2);
 function squashName(s) {
   const leet = { '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '6': 'g', '7': 't', '8': 'b', '@': 'a', '$': 's' };
   let x = String(s || '').normalize('NFC').toLowerCase().replace(/ё/g, 'е');
@@ -108,7 +163,7 @@ function filterNameInput(s) {
   let x = String(s == null ? '' : s).normalize('NFC')
     .replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\ufeff]/g, '')
     .replace(/[’‘`´]/g, "'")
-    .replace(/[^\p{L}\p{N} '\-]+/gu, ' ')
+    .replace(/[^\p{L}\p{M}\p{N} '\-]+/gu, ' ')
     .replace(/\s+/g, ' ')
     .replace(/^[\s'\-]+/, '')
     .replace(/[\s'\-]+$/, '')
@@ -123,6 +178,9 @@ function cleanCatName(s) {
 }
 function isBadName(name) {
   if (isBadWord(name)) return true;
+  // Сначала проверяем по нормализованной строке любого алфавита (арабский, урду, хинди, CJK и т.д.)
+  const uni = squashUni(name);
+  if (uni && NAME_BAD_INTL_SQUASHED.some(b => uni.includes(b))) return true;
   const compact = squashName(name);
   if (!compact) return false;
   const variants = [compact, toRuLook(compact), toLatLook(compact)];
@@ -133,7 +191,7 @@ function validateName(raw, opts) {
   opts = opts || {};
   let s = String(raw == null ? '' : raw).normalize('NFC').replace(/[’‘`´]/g, "'").replace(/\s+/g, ' ').trim();
   if (!s) return opts.allowEmpty ? { ok: true, value: '', key: null } : { ok: false, value: '', key: 'name.errEmpty' };
-  if (/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\ufeff]/.test(s) || !/^[\p{L}\p{N} '\-]+$/u.test(s)) {
+  if (/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\ufeff]/.test(s) || !/^[\p{L}\p{M}\p{N} '\-]+$/u.test(s)) {
     return { ok: false, value: filterNameInput(s), key: 'name.errChars' };
   }
   const value = s.replace(/^['\-]+|['\-]+$/g, '').replace(/\s+/g, ' ').trim();
@@ -272,6 +330,40 @@ function makeDefaultProfile() {
   };
 }
 
+/* Разовая компенсация игроку «Большой Болт»: после потери localStorage вернуть рекорд 13 856 м
+   (вместе со старым pid, чтобы запись в рейтинге снова считалась его) и подарить легендарного
+   кота с максимальной скоростью; остальные характеристики и окрас выбираются случайно. */
+const BOLT_GIFT_NICK = 'Большой Болт';
+const BOLT_RESTORE_CODE = 'BOLT-9Q2X-VR8P';
+const BOLT_OLD_PID = 'p-mxvtl6la-0ou4h3uxfak7';
+const BOLT_RECORD_M = 13856;
+function isBoltRestoreCode(raw) {
+  return String(raw || '').normalize('NFC').replace(/\s+/g, '').toUpperCase() === BOLT_RESTORE_CODE;
+}
+function applyBoltGift(p) {
+  if (!p || p.giftBoltV1) return false;
+  p.giftBoltV1 = true;
+  p.best = Math.max(p.best || 0, BOLT_RECORD_M);
+  p.pid = BOLT_OLD_PID;
+  const rnd = max => Math.floor(Math.random() * (max + 1));
+  const ups = {};
+  for (const u of UPGRADES) ups[u.id] = (u.id === 'speed') ? u.max : rnd(u.max);
+  const skin = pick(SKIN_ORDER);
+  const cat = makeCat({
+    id: 'bolt-gift-' + Date.now().toString(36),
+    name: randomCatName(p.lang),
+    skin,
+    trait: pick(CAT_TRAITS).id,
+    rarity: 'legendary',
+    upgrades: ups
+  }, p.lang);
+  p.cats.push(cat);
+  p.activeCat = cat.id;
+  if (!Array.isArray(p.skins)) p.skins = [];
+  if (!p.skins.includes(skin)) p.skins.push(skin);
+  return true;
+}
+
 function loadProfile() {
   const def = makeDefaultProfile();
   let saved = null;
@@ -284,6 +376,7 @@ function loadProfile() {
   p.best = Math.max(0, Number(saved.best) || 0);
   p.bestSweets = Math.max(0, Number(saved.bestSweets) || 0);
   p.sound = saved.sound !== false;
+  p.giftBoltV1 = saved.giftBoltV1 === true;
   p.nick = (typeof saved.nick === 'string' && !nameProblem(saved.nick)) ? cleanCatName(saved.nick) : '';
   p.pid = (typeof saved.pid === 'string' && /^p-[a-z0-9-]{6,48}$/.test(saved.pid)) ? saved.pid : makePid();
   // Секрет владельца pid: у старых профилей его нет — генерируем один раз и сохраняем (прогресс не трогаем)
@@ -528,6 +621,7 @@ function submitScore(runToken) {
 function t(key, vars) {
   const lang = I18N[profile.lang] ? profile.lang : 'ru';
   let s = key.split('.').reduce((o, k) => (o && o[k] != null ? o[k] : null), I18N[lang]);
+  if (s == null) s = key.split('.').reduce((o, k) => (o && o[k] != null ? o[k] : null), I18N.en);
   if (s == null) s = key.split('.').reduce((o, k) => (o && o[k] != null ? o[k] : null), I18N.ru);
   if (s == null) s = key;
   if (vars) s = String(s).replace(/\{(\w+)\}/g, (m, k) => (vars[k] != null ? vars[k] : m));
@@ -1450,12 +1544,38 @@ function addProp(kind, x, y, w, h) {
   return p;
 }
 
-/* Параметры прыжка со стула на стол: зазор, при котором стол перелетается при любой скорости */
+/* Полёт с пуфика: время до приземления на ту же платформу и дальность по X.
+   Считаем той же полу-неявной схемой, что и в игровом цикле (60 fps). */
+function poufFlightInfo() {
+  const DT0 = 1 / 60;
+  let y = -(POUF_H - PROP_SINK);
+  let vy = -POUF_BOUNCE_V;
+  let n = 0;
+  while (n < 240) { vy += GRAV * DT0; y += vy * DT0; n++; if (y >= 0) break; }
+  return { dist: game.speed * POUF_AIR_K * n * DT0, frames: n };
+}
+
+/* Параметры прыжка со стула на стол. Зазор считаем от реальной точки приземления на высоту
+   столешницы (полу-неявный Эйлер, 60 fps), чтобы кот при любой скорости и прыжке приземлялся
+   в начало столешницы — до вазы, а не перелетал весь стол. */
 function tablePairInfo() {
   const delta = TABLE_H - CHAIR_SEAT;
-  const disc = game.jumpV * game.jumpV - 2 * GRAV * delta;
-  const tTop = disc > 0 ? (game.jumpV - Math.sqrt(disc)) / GRAV : 0.25;
-  return { gap: Math.round(game.speed * tTop + 18), tTop };
+  const DT0 = 1 / 60;
+  const sp = game.speed, vj = game.jumpV;
+  const vEff = vj - 0.5 * GRAV * DT0;
+  const disc = vEff * vEff - 2 * GRAV * delta;
+  let landX;
+  if (disc > 0) {
+    const tt = (vEff + Math.sqrt(disc)) / GRAV;
+    const n = Math.max(1, Math.ceil(tt / DT0 - 1e-9));
+    landX = sp * n * DT0;
+  } else {
+    landX = sp * (2 * vEff / GRAV);
+  }
+  // Прыжок с середины сиденья (28 px), цель приземления — ~25 px от левого края стола
+  // (на 10 px дальше от стула, чем раньше: запас перед вазой для быстрых котов).
+  const gap = Math.max(20, Math.round(landX - CHAIR_W / 2 - 25));
+  return { gap };
 }
 
 function addNextPlatform() {
@@ -1568,32 +1688,42 @@ function addNextPlatform() {
     tableProp.vaseGot = false;
   }
 
+  let cupcakeProp = null;
   if (!tableProp) {
-    // Одиночный стул-препятствие: на него можно запрыгнуть или перепрыгнуть, споткнувшись — минус лапка
-    if (soloChairX !== null) {
-      if (isFree(soloChairX + CHAIR_W / 2, CHAIR_W / 2, 58)) putProp('chair', soloChairX, CHAIR_W, CHAIR_SEAT);
-    }
-    // Пуфик-трамплин: «буп!» и подбрасывает котика; место подбираем так, чтобы после отскока приземлиться на эту же платформу
-    if (d > 35 && propsOn.length < 2 && Math.random() < 0.28) {
-      const poufAirT = (POUF_BOUNCE_V + Math.sqrt(POUF_BOUNCE_V * POUF_BOUNCE_V + 2 * GRAV * POUF_H)) / GRAV;
-      const poufDist = game.speed * poufAirT * POUF_AIR_K;
+    // Пуфик-трамплин: «буп!» и перелёт на соседний кексик (×2 сладостей).
+    // Пару ставим только на платформе без стола/стула; зазор считаем от реальной
+    // точки приземления, чтобы кот не врезался в мебель и не слетел с края коржа.
+    let poufPlaced = false;
+    if (d > 35 && propsOn.length === 0 && Math.random() < 0.28) {
+      const pf = poufFlightInfo();
+      const dist = pf.dist;
       const pxMin = x + 104;
-      const pxMax = Math.min(x + width - 96 - POUF_W, x + width - 48 - POUF_W - poufDist);
+      // худший случай: отскок с правой части пуфика — приземление всё равно с запасом от края
+      const pxMax = x + width - POUF_W - dist - 46;
       if (pxMax >= pxMin) {
         const px = rand(pxMin, pxMax);
-        if (isFree(px + POUF_W / 2, POUF_W / 2, 96)) putProp('pouf', px, POUF_W, POUF_H);
+        const cupCenter = px - 10 + dist; // старт отскока при беге — чуть левее пуфика (c.x = px - 10)
+        const cupX = cupCenter - CUP_W / 2;
+        if (cupX >= px + POUF_W + 12 && cupX + CUP_W <= x + width - 46) {
+          putProp('pouf', px, POUF_W, POUF_H);
+          cupcakeProp = putProp('cupcake', cupX, CUP_W, CUP_H);
+          poufPlaced = true;
+        }
       }
     }
-    // Кексик-бонус ×2 сладостей — пореже
-    let cupcakeProp = null;
-    if (d > 55 && propsOn.length < 2 && Math.random() < 0.15 + 0.08 * diff) {
+    // Одиночный стул-препятствие (не на платформе с парой пуфик→кексик)
+    if (!poufPlaced && soloChairX !== null) {
+      if (isFree(soloChairX + CHAIR_W / 2, CHAIR_W / 2, 58)) putProp('chair', soloChairX, CHAIR_W, CHAIR_SEAT);
+    }
+    // Обычный кексик-бонус ×2 сладостей — пореже, если нет пары с пуфиком
+    if (!poufPlaced && d > 55 && propsOn.length < 2 && Math.random() < 0.15 + 0.08 * diff) {
       const bx = randPos(96, 80, CUP_W);
       if (isFree(bx + CUP_W / 2, CUP_W / 2, 58)) cupcakeProp = putProp('cupcake', bx, CUP_W, CUP_H);
     }
-    // пончик-приз над кексиком
-    if (cupcakeProp) {
-      addSweet(cupcakeProp.x + CUP_W / 2, newY - 92, 'donut');
-    }
+  }
+  // пончик-приз над кексиком
+  if (cupcakeProp) {
+    addSweet(cupcakeProp.x + CUP_W / 2, newY - 92, 'donut');
   }
 
   // сладости на платформе (не внутри мебели)
@@ -3357,6 +3487,7 @@ function scrollTabsBy(dir) {
 
 function renderStatic() {
   document.documentElement.lang = profile.lang;
+  document.documentElement.dir = (profile.lang === 'ar' || profile.lang === 'ur') ? 'rtl' : 'ltr';
   document.title = t('brand') + ' 🍰';
   $('brandName').textContent = t('brand');
   $('brandTag').textContent = t('tagline');
@@ -3684,7 +3815,7 @@ function petsHTML() {
     const nameEsc = esc(cat.name);
     const idAttr = esc(cat.id);
     const bonusPct = Math.round((rar.mult - 1) * 100);
-    const jumpPct = Math.round(((rar.jump || 1) - 1) * 100);
+    const jumpPct = Math.round(((rar.jump || 1) - 1) * 1000) / 10;
     const canPick = !!mergeRarity && rar.id === mergeRarity;
     const picked = canPick && pickedIds.has(cat.id);
     let actions = '';
@@ -4033,6 +4164,23 @@ function submitNameModal() {
 
   // Ник игрока (первый визит или смена)
   if (mode === 'nick-first' || mode === 'nick-edit') {
+    // Одноразовый код восстановления (только для компенсации «Большой Болт»).
+    // По нику подарок больше не выдаётся, чтобы его не мог получить любой желающий.
+    if (isBoltRestoreCode(raw)) {
+      const applied = applyBoltGift(profile);
+      if (applied) profile.nick = BOLT_GIFT_NICK;
+      saveProfile();
+      const goPlay0 = mode === 'nick-first' && pendingPlay;
+      closeNameModal(true);
+      if (mode === 'nick-first') {
+        if (goPlay0) { ensureAudio(); startRun(); }
+        else { sfxClick(); renderMenu(); }
+      } else {
+        sfxClick();
+        renderMenu(true);
+      }
+      return;
+    }
     const res = validateName(raw);
     if (!res.ok) { setNameError(res.key); try { inp.focus(); } catch (e) { /* ignore */ } return; }
     profile.nick = res.value;
@@ -4470,6 +4618,7 @@ addEventListener('keydown', e => {
     if (game.state === 'menu') {
       if (activeTag === 'BUTTON') return; // пусть кнопка нажмётся сама
       e.preventDefault();
+      if (k === 'Space') return; // пробел в меню не запускает забег
       ensureAudio();
       startRun();
       return;
@@ -4481,6 +4630,7 @@ addEventListener('keydown', e => {
     if (game.state === 'over') {
       if (activeTag === 'BUTTON') return;
       e.preventDefault();
+      if (k === 'Space') return; // пробел на экране результата не запускает новый забег
       ensureAudio();
       startRun();
       return;

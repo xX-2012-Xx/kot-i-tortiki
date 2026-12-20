@@ -1,3 +1,4 @@
 ﻿qr*.png
 _mobile-test.html
 .wrangler/
+dist/

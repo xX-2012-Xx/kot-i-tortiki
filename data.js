@@ -21,7 +21,7 @@ const I18N = {
       tipPets: '🐱 Заводи котят: у каждого своя редкость, талант и окрас',
       tipCupcake: '🍰 Кексик даёт ×2 сладостей на 15 секунд',
       tipFurniture: '🪑 Стул — препятствие: перепрыгни или запрыгни сверху. Под столом можно пробежать, а со стула рядом со столом — прыгнуть на стол и забрать вазу со сладостями!',
-      tipPouf: '🛋️ Пуфик подбрасывает котика вверх — «буп!»',
+      tipPouf: '🛋️ Пуфик подбрасывает котика к соседнему кексику — «буп!»',
       tipCloud: '☁️ Упал с платформы — минус лапка, но котик отдохнёт в облаках сахарной ваты и вернётся',
       levelLabel: 'Уровень котёнка',
       stageLabel: 'Стадия',
@@ -202,7 +202,7 @@ const I18N = {
       tipPets: '🐱 Adopt kittens: each has its own rarity, talent and coat',
       tipCupcake: '🍰 A cupcake gives ×2 sweets for 15 seconds',
       tipFurniture: '🪑 A chair is an obstacle: jump over it or land on top. You can run under the table, and from a chair next to a table you can leap onto the table and grab the vase of sweets!',
-      tipPouf: '🛋️ The pouf bounces the cat up — “boing!”',
+      tipPouf: '🛋️ The pouf bounces the cat onto the next cupcake — boing!',
       tipCloud: '☁️ Fall off a platform — one paw down, but the cat rests in cotton candy clouds and returns',
       levelLabel: 'Kitten level',
       stageLabel: 'Stage',
@@ -383,7 +383,7 @@ const I18N = {
       tipPets: '🐱 Adopta gatitos: cada uno tiene su rareza, talento y pelaje',
       tipCupcake: '🍰 Un cupcake da ×2 dulces durante 15 segundos',
       tipFurniture: '🪑 La silla es un obstáculo: salta por encima o cae encima. ¡Bajo la mesa se puede correr, y desde una silla junto a la mesa puedes saltar a la mesa y coger el jarrón de dulces!',
-      tipPouf: '🛋️ El puf lanza al gato hacia arriba — «¡boing!»',
+      tipPouf: '🛋️ Un puf hace rebotar al gato sobre el siguiente pastelito: ¡boing!',
       tipCloud: '☁️ Si caes de la plataforma pierdes una pata, pero el gato descansa en nubes de algodón de azúcar y vuelve',
       levelLabel: 'Nivel del gatito',
       stageLabel: 'Etapa',
@@ -564,7 +564,7 @@ const I18N = {
       tipPets: '🐱 Заводь кошенят: у кожного своя рідкість, талант і забарвлення',
       tipCupcake: '🍰 Кексик дає ×2 солодощів на 15 секунд',
       tipFurniture: '🪑 Стілець — перешкода: перестрибни або застрибни зверху. Під столом можна пробігти, а зі стільця біля столу — стрибнути на стіл і забрати вазу з солодощами!',
-      tipPouf: '🛋️ Пуфик підкидає котика вгору — «буп!»',
+      tipPouf: '🛋️ Пуф відкидає кота на наступний кекс — боінг!',
       tipCloud: '☁️ Впав із платформи — мінус лапка, але котик відпочине у хмарах цукрової вати й повернеться',
       levelLabel: 'Рівень кошеняти',
       stageLabel: 'Стадія',
@@ -745,7 +745,7 @@ const I18N = {
       tipPets: '🐱 Заводзь кацянят: у кожнага свая рэдкасць, талент і афарбоўка',
       tipCupcake: '🍰 Кексік дае ×2 прысмакаў на 15 секунд',
       tipFurniture: '🪑 Крэсла — перашкода: пераскоч або заскоч зверху. Пад сталом можна прабегчы, а з крэсла побач са сталом — скакнуць на стол і забраць вазу з прысмакамі!',
-      tipPouf: '🛋️ Пуфік падкідвае коціка ўгору — «буп!»',
+      tipPouf: '🛋️ Пуф кідае ката на наступны кекс — боінг!',
       tipCloud: '☁️ Упаў з платформы — мінус лапка, але коцік адпачне ў аблоках цукровай ваты і вернецца',
       levelLabel: 'Узровень кацяняці',
       stageLabel: 'Стадыя',
@@ -926,7 +926,7 @@ const I18N = {
       tipPets: '🐱 领养小猫：每只都有独特的稀有度、天赋和毛色',
       tipCupcake: '🍰 纸杯蛋糕在 15 秒内让糖果 ×2',
       tipFurniture: '🪑 椅子是障碍物：可以跳过或从上方落下。可以从桌子下面跑过，也可以踩着桌旁的椅子跳上桌子，拿走装满糖果的花瓶！',
-      tipPouf: '🛋️ 坐垫会把猫咪弹向空中——“咚！”',
+      tipPouf: '🛋️ 软凳把猫咪弹到下一个纸杯蛋糕上——「噗！」',
       tipCloud: '☁️ 掉下平台会失去一条命，但猫咪会在棉花糖云朵上休息一下再回来',
       levelLabel: '小猫等级',
       stageLabel: '成长阶段',
@@ -1107,7 +1107,7 @@ const I18N = {
       tipPets: '🐱 Hol dir Kätzchen: jedes hat eigene Seltenheit, Talent und Fellfarbe',
       tipCupcake: '🍰 Ein Cupcake gibt 15 Sekunden lang ×2 Süßigkeiten',
       tipFurniture: '🪑 Ein Stuhl ist ein Hindernis: Spring darüber oder lande oben. Unter dem Tisch kannst du durchlaufen, und vom Stuhl neben dem Tisch springst du auf den Tisch und schnappst dir die Vase voller Süßigkeiten!',
-      tipPouf: '🛋️ Der Sitzsack katapultiert die Katze nach oben – „Boing!“',
+      tipPouf: '🛋️ Ein Pouf lässt die Katze auf den nächsten Cupcake hüpfen – boing!',
       tipCloud: '☁️ Von einer Plattform gefallen – ein Leben weniger, aber die Katze ruht sich in Zuckerwattwolken aus und kommt zurück',
       levelLabel: 'Kätzchen-Level',
       stageLabel: 'Stufe',
@@ -1435,7 +1435,7 @@ const ACCESSORIES = [
 /* Таланты котят: талант задаёт характеристики питомца */
 const CAT_TRAITS = [
   {
-    id: 'classic', weight: 20, rating: { speed: 3, jump: 3, luck: 3 }, base: { speed: 1.00, jump: 1.00, luck: 1.00 },
+    id: 'classic', weight: 20, rating: { speed: 3, jump: 3, luck: 3 }, base: { speed: 1.00, jump: 0.9495, luck: 1.00 },
     name: { ru: 'Спокойный', en: 'Easygoing', es: 'Tranquilo', uk: 'Спокійний', be: 'Спакойны', zh: '佛系', de: 'Gelassen' },
     desc: {
       ru: 'Надёжный полосатый кот без слабостей: ровные скорость, прыжок и удача.',
@@ -1448,7 +1448,7 @@ const CAT_TRAITS = [
     }
   },
   {
-    id: 'racer', weight: 22, rating: { speed: 5, jump: 2, luck: 3 }, base: { speed: 1.10, jump: 0.97, luck: 1.00 },
+    id: 'racer', weight: 22, rating: { speed: 5, jump: 2, luck: 3 }, base: { speed: 1.10, jump: 0.94756, luck: 1.00 },
     name: { ru: 'Ветерок', en: 'Speedster', es: 'Correcaminos', uk: 'Вітерець', be: 'Ветрык', zh: '追风', de: 'Wirbelwind' },
     desc: {
       ru: 'Носится как ветер: +10% скорости, но прыгает чуть ниже.',
@@ -1461,20 +1461,20 @@ const CAT_TRAITS = [
     }
   },
   {
-    id: 'jumper', weight: 20, rating: { speed: 2, jump: 5, luck: 3 }, base: { speed: 0.97, jump: 1.12, luck: 1.00 },
+    id: 'jumper', weight: 20, rating: { speed: 2, jump: 5, luck: 3 }, base: { speed: 0.97, jump: 0.9539, luck: 1.00 },
     name: { ru: 'Пружинка', en: 'Springer', es: 'Resortito', uk: 'Пружинка', be: 'Пружынка', zh: '弹簧', de: 'Sprungfeder' },
     desc: {
-      ru: 'Прыгает выше всех: +12% к прыжку, зато бежит чуть медленнее.',
-      en: 'Leaps higher than anyone: +12% jump, but runs a bit slower.',
-      es: 'Salta más alto que nadie: +12 % de salto, pero corre algo más lento.',
-      uk: 'Стрибає вище за всіх: +12% до стрибка, зате біжить трохи повільніше.',
-      be: 'Скача вышэй за ўсіх: +12% да скачка, але бяжыць трохі павольней.',
-      zh: '跳得比谁都高：跳跃 +12%，但跑得稍慢。',
-      de: 'Springt höher als alle anderen: +12 % Sprung, rennt aber etwas langsamer.'
+      ru: 'Прыгает выше всех: +1% к прыжку, зато бежит чуть медленнее.',
+      en: 'Leaps higher than anyone: +1% jump, but runs a bit slower.',
+      es: 'Salta más alto que nadie: +1 % de salto, pero corre algo más lento.',
+      uk: 'Стрибає вище за всіх: +1% до стрибка, зате біжить трохи повільніше.',
+      be: 'Скача вышэй за ўсіх: +1% да скачка, але бяжыць трохі павольней.',
+      zh: '跳得比谁都高：跳跃 +1%，但跑得稍慢。',
+      de: 'Springt höher als alle anderen: +1 % Sprung, rennt aber etwas langsamer.'
     }
   },
   {
-    id: 'lucky', weight: 16, rating: { speed: 3, jump: 3, luck: 5 }, base: { speed: 1.00, jump: 1.00, luck: 1.25 },
+    id: 'lucky', weight: 16, rating: { speed: 3, jump: 3, luck: 5 }, base: { speed: 1.00, jump: 0.9495, luck: 1.25 },
     name: { ru: 'Счастливчик', en: 'Lucky Paws', es: 'Patas de Suerte', uk: 'Щасливчик', be: 'Шчасліўчык', zh: '幸运爪', de: 'Glückspfote' },
     desc: {
       ru: 'Сладости сами липнут к лапкам: +25% сладостей.',
@@ -1487,7 +1487,7 @@ const CAT_TRAITS = [
     }
   },
   {
-    id: 'allround', weight: 10, rating: { speed: 4, jump: 4, luck: 4 }, base: { speed: 1.05, jump: 1.05, luck: 1.08 },
+    id: 'allround', weight: 10, rating: { speed: 4, jump: 4, luck: 4 }, base: { speed: 1.05, jump: 0.9510, luck: 1.08 },
     name: { ru: 'Звёздочка', en: 'Little Star', es: 'Estrellita', uk: 'Зірочка', be: 'Зорачка', zh: '小星星', de: 'Kleiner Star' },
     desc: {
       ru: 'Редкий талант: скорость, прыжок и удача чуть выше обычного.',
@@ -1500,27 +1500,27 @@ const CAT_TRAITS = [
     }
   },
   {
-    id: 'sweet', weight: 12, rating: { speed: 3, jump: 4, luck: 4 }, base: { speed: 1.01, jump: 1.07, luck: 1.12 },
+    id: 'sweet', weight: 12, rating: { speed: 3, jump: 4, luck: 4 }, base: { speed: 1.01, jump: 0.9525, luck: 1.12 },
     name: { ru: 'Лакомка', en: 'Sweet Tooth', es: 'Goloso', uk: 'Ласун', be: 'Ласуня', zh: '甜食控', de: 'Naschkatze' },
     desc: {
-      ru: 'Любит сладкое: +7% к прыжку и +12% сладостей.',
-      en: 'Loves treats: +7% jump and +12% sweets.',
-      es: 'Le encantan los dulces: +7 % de salto y +12 % de dulces.',
-      uk: 'Любить солодке: +7% до стрибка і +12% солодощів.',
-      be: 'Любіць салодкае: +7% да скачка і +12% прысмакаў.',
-      zh: '超爱甜食：跳跃 +7%，糖果 +12%。',
-      de: 'Liebt Süßes: +7 % Sprung und +12 % Süßigkeiten.'
+      ru: 'Любит сладкое: +1% к прыжку и +12% сладостей.',
+      en: 'Loves treats: +1% jump and +12% sweets.',
+      es: 'Le encantan los dulces: +1 % de salto y +12 % de dulces.',
+      uk: 'Любить солодке: +1% до стрибка і +12% солодощів.',
+      be: 'Любіць салодкае: +1% да скачка і +12% прысмакаў.',
+      zh: '超爱甜食：跳跃 +1%，糖果 +12%。',
+      de: 'Liebt Süßes: +1 % Sprung und +12 % Süßigkeiten.'
     }
   }
 ];
 
 /* mult — бонус к скорости и сладостям, jump — бонус к прыжку (частичный, чтобы редкость влияла и на прыжок) */
 const RARITIES = [
-  { id: 'common', weight: 45, mult: 1.00, jump: 1.00, hp: 3, color: '#8b95a8' },
-  { id: 'uncommon', weight: 28, mult: 1.06, jump: 1.03, hp: 3, color: '#3aa981' },
-  { id: 'rare', weight: 17, mult: 1.12, jump: 1.06, hp: 3, color: '#3d8bd9' },
-  { id: 'epic', weight: 8, mult: 1.18, jump: 1.10, hp: 3, color: '#8f6ae6' },
-  { id: 'legendary', weight: 2, mult: 1.25, jump: 1.15, hp: 4, color: '#e09a1c' }
+  { id: 'common', weight: 45, mult: 1.00, jump: 1.000, hp: 3, color: '#8b95a8' },
+  { id: 'uncommon', weight: 28, mult: 1.06, jump: 1.003, hp: 3, color: '#3aa981' },
+  { id: 'rare', weight: 17, mult: 1.12, jump: 1.006, hp: 3, color: '#3d8bd9' },
+  { id: 'epic', weight: 8, mult: 1.18, jump: 1.009, hp: 3, color: '#8f6ae6' },
+  { id: 'legendary', weight: 2, mult: 1.25, jump: 1.012, hp: 4, color: '#e09a1c' }
 ];
 const RARITY_BY_ID = {};
 RARITIES.forEach(r => { RARITY_BY_ID[r.id] = r; });

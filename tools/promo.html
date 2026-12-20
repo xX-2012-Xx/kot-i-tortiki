@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="../fonts.css">
+<style>
+  html, body { margin: 0; padding: 0; background: #fff; overflow: hidden; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script src="../data.js"></script>
+<script src="../pixelcats.js"></script>
+<script src="/cake-art.js"></script>
+<script>
+'use strict';
+const params = new URLSearchParams(location.search);
+const kind = params.get('type') === 'cover' ? 'cover' : params.get('type') === 'itchcover' ? 'itchcover' : 'icon';
+const W = kind === 'cover' ? 800 : kind === 'itchcover' ? 630 : 512;
+const H = kind === 'cover' ? 470 : kind === 'itchcover' ? 500 : 512;
+const cv = document.getElementById('c');
+cv.width = W; cv.height = H;
+const g = cv.getContext('2d');
+
+function rr(x, y, w, h, r) {
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+}
+function bgGradient(stops) {
+  const lg = g.createLinearGradient(0, 0, W, H);
+  stops.forEach(([p, c]) => lg.addColorStop(p, c));
+  g.fillStyle = lg; g.fillRect(0, 0, W, H);
+}
+function softCircle(x, y, r, color) {
+  g.fillStyle = color; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+}
+function sprinkle(x, y, len, th, ang, color) {
+  g.save(); g.translate(x, y); g.rotate(ang);
+  g.fillStyle = color; rr(-len / 2, -th / 2, len, th, th / 2); g.fill();
+  g.restore();
+}
+function drawCat(skin, pose, opts, x, y, w, rot, flip) {
+  const spr = pcSprite(skin, pose, opts || {});
+  g.save();
+  g.translate(x + w / 2, y + w * (118 / 112) / 2);
+  if (rot) g.rotate(rot);
+  if (flip) g.scale(-1, 1);
+  g.imageSmoothingEnabled = true;
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(spr, -w / 2, -w * (118 / 112) / 2, w, w * (118 / 112));
+  g.restore();
+}
+function drawCloud(x, y, s, alpha) {
+  g.save(); g.globalAlpha = alpha; g.fillStyle = '#fff';
+  g.beginPath();
+  g.ellipse(x, y, 46 * s, 20 * s, 0, 0, Math.PI * 2);
+  g.ellipse(x - 32 * s, y + 4 * s, 28 * s, 15 * s, 0, 0, Math.PI * 2);
+  g.ellipse(x + 34 * s, y + 5 * s, 26 * s, 14 * s, 0, 0, Math.PI * 2);
+  g.ellipse(x + 8 * s, y - 13 * s, 24 * s, 17 * s, 0, 0, Math.PI * 2);
+  g.fill(); g.restore();
+}
+function emoji(ch, x, y, size, rot) {
+  g.save(); g.translate(x, y); if (rot) g.rotate(rot);
+  g.font = size + 'px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(ch, 0, 0);
+  g.restore();
+}
+/* Мягкая тень под котом на поверхности торта */
+function catShadow(cx, footY, w) {
+  g.save(); g.globalAlpha = 0.16; g.fillStyle = '#3b2a45';
+  g.beginPath(); g.ellipse(cx, footY + 2, w * 0.30, w * 0.055, 0, 0, Math.PI * 2); g.fill();
+  g.restore();
+}
+
+function drawIcon() {
+  bgGradient([[0, '#ffd3e8'], [0.5, '#f1d9ff'], [1, '#cdeeff']]);
+  softCircle(86, 84, 96, 'rgba(255,255,255,.38)');
+  softCircle(438, 424, 120, 'rgba(255,255,255,.30)');
+  softCircle(460, 70, 52, 'rgba(255,241,184,.75)');
+  // посыпка
+  const cols = ['#ff8fb8', '#ffd166', '#7fd6c2', '#b79cff', '#ff9e7a'];
+  const sp = [[58,150,-28],[468,140,22],[120,420,40],[54,292,-10],[470,270,-44],[388,52,18],[30,70,25],[430,470,62],[100,64,-54],[356,468,-18],[480,360,36]];
+  sp.forEach((p, i) => sprinkle(p[0], p[1], 22, 8, p[2] * Math.PI / 180, cols[i % cols.length]));
+  // тень и кот
+  g.save(); g.globalAlpha = 0.13; g.fillStyle = '#3b2a45';
+  g.beginPath(); g.ellipse(232, 438, 128, 20, 0, 0, Math.PI * 2); g.fill(); g.restore();
+  drawCat('grey', 'sit', { acc: 'chef', blink: false }, 60, 62, 350, -0.04);
+  // торт
+  emoji('🍰', 402, 380, 150, 0.08);
+  emoji('🍬', 78, 64, 58, -0.25);
+  emoji('✨', 428, 160, 46, 0);
+}
+
+function drawCover() {
+  bgGradient([[0, '#ffe0ef'], [0.5, '#f1e6ff'], [1, '#d8f3ff']]);
+  softCircle(692, 94, 62, 'rgba(255,238,170,.95)');
+  softCircle(692, 94, 96, 'rgba(255,238,170,.28)');
+  drawCloud(590, 210, 0.8, 0.8);
+  drawCloud(690, 300, 0.6, 0.65);
+  drawCloud(500, 140, 0.55, 0.7);
+  drawCloud(120, 260, 0.65, 0.55);
+  // дальние горы сладостей
+  g.fillStyle = 'rgba(255,255,255,.35)';
+  g.beginPath(); g.ellipse(110, 500, 220, 110, 0, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.ellipse(700, 510, 240, 120, 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = 'rgba(255,205,232,.45)';
+  g.beginPath(); g.ellipse(400, 520, 300, 105, 0, 0, Math.PI * 2); g.fill();
+  // посыпка на фоне
+  const cols = ['#ff8fb8', '#ffd166', '#7fd6c2', '#b79cff', '#ff9e7a'];
+  const sp = [[350,180,-30],[730,180,25],[420,250,55],[330,90,12],[760,340,-40],[40,190,20],[500,60,-15],[270,300,40]];
+  sp.forEach((p, i) => { g.globalAlpha = 0.75; sprinkle(p[0], p[1], 20, 7, p[2] * Math.PI / 180, cols[i % cols.length]); });
+  g.globalAlpha = 1;
+  // платформы-торты — тем же кодом, что и в игре (drawCakePlatform из game.js)
+  window.drawCakePlatform(g, 34, 350, 300, 78, 2, 11);   // сиреневая глазурь
+  window.drawCakePlatform(g, 430, 386, 332, 78, 1, 23);  // мятная глазурь
+  // конфеты
+  emoji('🍭', 72, 314, 56, 0.1);
+  emoji('🍩', 762, 246, 44, -0.1);
+  emoji('🍬', 392, 292, 40, -0.2);
+  emoji('🍰', 438, 318, 52, 0.08);
+  // коты: лапки ровно на верхней плоскости коржа (y = верх платформы)
+  // серый бегунок на левом торте: центр x=170, лапки чуть выше глазури (не на капле)
+  catShadow(170, 344, 180);
+  drawCat('grey', 'run', { frame: 2, acc: 'chef' }, 80, 162, 180, 0.02);
+  // рыжий сидит на правом торте: центр x=590, лапки на y=386
+  catShadow(590, 386, 150);
+  drawCat('ginger', 'sit', { acc: 'bow' }, 515, 235, 150, -0.02);
+  // белый котёнок сидит рядом (спокойная поза, без «кривой» передней лапы)
+  catShadow(722, 386, 100);
+  drawCat('white', 'sit', { acc: 'none', blink: false }, 672, 285, 100, 0.03);
+  // заголовок
+  g.save();
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  g.font = '700 62px Comfortaa, "Segoe UI", sans-serif';
+  g.lineJoin = 'round'; g.lineWidth = 13; g.strokeStyle = 'rgba(255,255,255,.96)';
+  g.strokeText('Кот и Тортики', 40, 96);
+  g.fillStyle = '#3b2a45'; g.fillText('Кот и Тортики', 40, 96);
+  g.font = '800 25px Nunito, "Segoe UI", sans-serif';
+  g.lineWidth = 8; g.strokeStyle = 'rgba(255,255,255,.92)';
+  g.strokeText('кондитерский раннер', 46, 138);
+  g.fillStyle = '#7a4f8f'; g.fillText('кондитерский раннер', 46, 138);
+  g.restore();
+}
+
+function drawItchCover() {
+  // Обложка itch.io: 630×500 (рекомендованный размер, без обрезки)
+  bgGradient([[0, '#ffe0ef'], [0.5, '#f1e6ff'], [1, '#d8f3ff']]);
+  softCircle(556, 82, 48, 'rgba(255,238,170,.95)');
+  softCircle(556, 82, 76, 'rgba(255,238,170,.28)');
+  drawCloud(486, 196, 0.55, 0.8);
+  drawCloud(115, 196, 0.5, 0.6);
+  drawCloud(345, 168, 0.38, 0.65);
+  // дальние горы сладостей
+  g.fillStyle = 'rgba(255,255,255,.35)';
+  g.beginPath(); g.ellipse(80, 530, 190, 100, 0, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.ellipse(570, 540, 200, 110, 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = 'rgba(255,205,232,.45)';
+  g.beginPath(); g.ellipse(315, 545, 250, 95, 0, 0, Math.PI * 2); g.fill();
+  // посыпка
+  const cols = ['#ff8fb8', '#ffd166', '#7fd6c2', '#b79cff', '#ff9e7a'];
+  const sp = [[58,130,-35],[575,160,25],[300,130,50],[40,300,18],[600,310,-30],[250,245,-15],[470,130,30]];
+  sp.forEach((p, i) => { g.globalAlpha = 0.75; sprinkle(p[0], p[1], 16, 6, p[2] * Math.PI / 180, cols[i % cols.length]); });
+  g.globalAlpha = 1;
+  // торты — тем же кодом, что в игре
+  window.drawCakePlatform(g, 18, 340, 292, 78, 2, 11);   // сиреневая глазурь
+  window.drawCakePlatform(g, 322, 384, 290, 78, 1, 23);  // мятная глазурь
+  // конфеты
+  emoji('🍭', 48, 310, 44, 0.1);
+  emoji('🍰', 302, 298, 42, 0.08);
+  emoji('🍩', 584, 230, 36, -0.1);
+  // коты — лапки ровно на верхней плоскости торта
+  catShadow(152, 334, 152);
+  drawCat('grey', 'run', { frame: 2, acc: 'chef' }, 76, 181, 152, 0.02);
+  catShadow(438, 384, 124);
+  drawCat('ginger', 'sit', { acc: 'bow' }, 376, 259, 124, -0.02);
+  catShadow(546, 384, 86);
+  drawCat('white', 'sit', { acc: 'none', blink: false }, 503, 297, 86, 0.03);
+  // заголовок по центру
+  g.save();
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  g.font = '700 44px Comfortaa, "Segoe UI", sans-serif';
+  g.lineJoin = 'round'; g.lineWidth = 10; g.strokeStyle = 'rgba(255,255,255,.96)';
+  g.strokeText('Кот и Тортики', 315, 68);
+  g.fillStyle = '#3b2a45'; g.fillText('Кот и Тортики', 315, 68);
+  g.font = '800 19px Nunito, "Segoe UI", sans-serif';
+  g.lineWidth = 7; g.strokeStyle = 'rgba(255,255,255,.92)';
+  g.strokeText('кондитерский раннер', 315, 99);
+  g.fillStyle = '#7a4f8f'; g.fillText('кондитерский раннер', 315, 99);
+  g.restore();
+}
+
+Promise.all([
+  document.fonts.load('700 62px Comfortaa'),
+  document.fonts.load('800 25px Nunito')
+]).catch(() => {}).then(() => document.fonts.ready).then(() => {
+  if (kind === 'cover') drawCover(); else if (kind === 'itchcover') drawItchCover(); else drawIcon();
+  document.title = 'ready';
+});
+</script>
+</body>
+</html>
